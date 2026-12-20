@@ -1,5 +1,5 @@
-﻿using Newtonsoft.Json;
-using System.IO;
+﻿using System.IO;
+using System.Text.Json;
 
 namespace Generator
 {
@@ -12,7 +12,7 @@ namespace Generator
 		static void Main( string[] args )
         {
             var content = File.ReadAllText( "steam_sdk/steam_api.json" );
-            var def = JsonConvert.DeserializeObject<SteamApiDefinition>( content );
+            var def = JsonSerializer.Deserialize<SteamApiDefinition>( content );
 
 			Definitions = def;
 
