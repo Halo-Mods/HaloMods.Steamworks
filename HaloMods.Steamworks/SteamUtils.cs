@@ -149,10 +149,27 @@ namespace Steamworks
 		}
 
 		/// <summary>
-		/// Returns true if the overlay is running and the user can access it. The overlay process could take a few seconds to
-		/// start and hook the game process, so this function will initially return false while the overlay is loading.
+		/// Steam's ISteamUtils::IsOverlayEnabled, which tells whether the overlay has opened, not whether the player turned it on.
+		/// Use <see cref="IsOverlayEnabledInSettings"/> for the player's setting.
 		/// </summary>
-		public static bool IsOverlayEnabled => Internal.IsOverlayEnabled();
+		public static bool IsOverlayOpened => Internal.IsOverlayEnabled();
+
+		[Obsolete( "Tells whether the overlay has opened, not the player's setting. Use IsOverlayEnabledInSettings, or IsOverlayOpened for the same value" )]
+		public static bool IsOverlayEnabled => IsOverlayOpened;
+
+		/// <summary>
+		/// Returns the player's "Enable the Steam Overlay while in-game" setting: false when it's off globally or for this game.
+		/// Reads Steam's localconfig.vdf, so returns null when that file can't be read. Steam can take a while to save a change to it.
+		/// </summary>
+		public static bool? IsOverlayEnabledInSettings()
+		{
+			if ( !SteamClient.IsValid )
+			{
+				return null;
+			}
+
+			return SteamLocalConfig.ReadOverlaySetting( SteamClient.SteamId.AccountId, SteamClient.AppId.Value );
+		}
 
 		/// <summary>
 		/// Normally this call is unneeded if your game has a constantly running frame loop that calls the 
@@ -287,7 +304,19 @@ namespace Steamworks
 		/// <summary>
 		/// Gets whether or not Steam itself is running on supported steam hardware.
 		/// </summary>
-		public static bool IsRunningOnSteamHardware => Internal.IsRunningOnSteamHardware() != SteamHardwareType.None;
+		[Obsolete( "Use SteamHardwareType, which also tells apart the Steam Machine and Steam Frame" )]
+		public static bool IsRunningOnSteamDeck => SteamHardwareType == SteamHardwareType.SteamDeck;
+
+		/// <summary>
+		/// Gets which Steam hardware Steam is running on, or <see cref="SteamHardwareType.None"/> if it isn't Steam hardware.
+		/// Valve recommends this for analytics, support and diagnostics, not for choosing what the game does.
+		/// </summary>
+		public static SteamHardwareType SteamHardwareType => Internal.IsRunningOnSteamHardware();
+
+		/// <summary>
+		/// Gets whether the game is running under the Proton compatibility layer on Linux.
+		/// </summary>
+		public static bool IsRunningUnderProton => Internal.IsRunningUnderProton();
 
 
 		/// <summary>

@@ -633,7 +633,7 @@ namespace Steamworks
 	//
 	// ESteamHardwareType
 	//
-	internal enum SteamHardwareType : int
+	public enum SteamHardwareType : int
 	{
 		None = 0,
 		SteamDeck = 1,
@@ -904,7 +904,7 @@ namespace Steamworks
 	//
 	// EGamePerformanceSetting
 	//
-	internal enum GamePerformanceSetting : int
+	public enum GamePerformanceSetting : int
 	{
 		NotSet = 0,
 		Low = 1,
